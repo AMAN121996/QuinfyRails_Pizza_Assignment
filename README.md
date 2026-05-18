@@ -1,44 +1,97 @@
-# Evermood Rails Coding Challenge
+# Quinfy Rails Pizza Challenge Solution
 
-We are excited that you are interested in performing our coding challenge. The purpose of this assignment is to see how you approach problems and evaluate the quality of your code.
+This repository contains a Ruby on Rails implementation of the pizza order overview challenge.
 
+## Implemented Features
 
-## The task and requirements
+- Backend and server-rendered web UI with Rails.
+- Lists open orders with item details.
+- Calculates total order price including:
+	- Pizza base price and size multiplier.
+	- Extra ingredients multiplied by pizza size.
+	- Omitted ingredients with no price change.
+	- Promotion code support (free-pizza logic).
+	- Optional invoice discount code (% based).
+- `PATCH /orders/:id` endpoint to mark an order as completed.
+- Completed orders are no longer shown in the listing.
+- Seed import from [data/orders.json](data/orders.json).
+- Pricing configuration loaded from [data/config.yml](data/config.yml).
 
-This challenge is about implementing a simple pizza order overview for a restaurant. All orders need to be listed, with the items they contain, their details and the total price. In addition, it is possible to mark orders as completed.
+## Tech Stack
 
-For this purpose, a small full-stack application is to be created with Ruby on Rails, which provides the backend and a web UI to manage the orders. The UI should look like this:
+- Ruby 3.3+
+- Rails 7.2
+- SQLite3
+- Minitest + RuboCop
 
-![Orders listing](images/orders_wireframe.png)
+## Data Model
 
-In [`data/orders.json`](data/orders.json) you will find a sample listing that you can use as a basis for your listing. Use it to fill the corresponding fields in the UI.
+- `Order`
+	- `id` (string, UUID from source JSON)
+	- `state` (`OPEN`, `COMPLETED`)
+	- `placed_at`
+	- `promotion_codes` (JSON array)
+	- `discount_code` (nullable)
+- `OrderItem`
+	- belongs to `Order`
+	- `name`, `size`
+	- `added_ingredients` (JSON array)
+	- `removed_ingredients` (JSON array)
 
-Furthermore, to mark orders as completed, you can click on the respective button. It should send a `PATCH` request to a `/orders/:id` backend endpoint to update the order. Completed orders should then simply no longer be displayed in the UI.
+## Setup
 
-At last, the total price for a pizza order is to be calculated and displayed. For a pizza order several pizzas can be ordered, per pizza the desired size and also special requests (extra ingredients and omit ingredients) can be specified. In addition, there is a possibility to reduce the price of the order by using various discount codes.
+1. Install dependencies:
 
-- The price of a pizza depends on the size. Per size there is a "multiplier" that is multiplied by the base price of the pizza.
-- Extra ingredients are also provided with this multiplier.
-- Ingredients that are omitted during preparation do not change the price of the pizza.
-- Promotion codes allow to get pizzas for free; e.g., two small salami pizzas for the price of one. Extra ingredients will still be charged though. Multiple promotion codes can be specified per order. A promotion code can also be applied more than once to the same order (a 2-for-1 code automatically reduces 4 pizzas to 2 for one order).
-- A discount code reduces the total invoice amount by a percentage.
+```bash
+bundle install
+```
 
-In [`data/config.yml`](data/config.yml) you can find the list of selectable pizzas, the multipliers and ingredients, as well as the promotion and discount codes.
+2. Prepare database and seed sample data:
 
+```bash
+bin/rails db:migrate db:seed
+```
 
-## How to proceed and submit the solution
-- Arrange your time as you like. We are interested in you finding a solution you are happy with, not speed. But please do not spend more than 4 hours. 
-- Create a private repository and checkout a feature branch.
-- Push your solution and work with git like you would on a real project.
-- Open a pull request when you are ready.
-- Add us to the repository and mention us in the pull request, so we can take a look at your solution.
-- Feel free to contact us at any time by mail with questions or difficulties.
+3. Start the app:
 
+```bash
+bin/rails server
+```
 
-## What we are looking for
-- Does your solution work technically correct and is executable? Did you follow the instructions?
-- Is your code well written and easy to read and understand? Did you use a linter?
-- Are you following the usual conventions for Ruby on Rails development?
-- How good are you at writing tests? And how easy are they to read and understand?
-- How well is your solution documented? Are all steps for installation and execution described?
-- How proficient are you in using git?
+4. Open:
+
+```text
+http://localhost:3000
+```
+
+## API Endpoint
+
+- `PATCH /orders/:id`
+	- Marks an order as completed.
+	- Redirects back to `/orders`.
+
+Example:
+
+```bash
+curl -X PATCH http://localhost:3000/orders/316c6832-e038-4599-bc32-2b0bf1b9f1c1
+```
+
+## Tests and Lint
+
+Run tests:
+
+```bash
+bin/rails test
+```
+
+Run linting:
+
+```bash
+bin/rubocop
+```
+
+## Notes on Pricing Rules
+
+- Promotion discounts apply to the pizza base component only, not extra ingredients.
+- Discount codes are applied after promotion deductions.
+- Prices are calculated in `OrderPriceCalculator` using configuration from `data/config.yml`.

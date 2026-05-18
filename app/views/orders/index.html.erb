@@ -1,0 +1,53 @@
+<main class="orders-page">
+  <header class="orders-header">
+    <h1>Pizza Orders</h1>
+    <p>Open orders that still need to be prepared.</p>
+  </header>
+
+  <% if @orders.empty? %>
+    <section class="empty-state">
+      <h2>All caught up</h2>
+      <p>There are no open orders at the moment.</p>
+    </section>
+  <% else %>
+    <section class="orders-grid">
+      <% @orders.each do |order| %>
+        <% pricing = @pricing_by_order_id.fetch(order.id) %>
+
+        <article class="order-card">
+          <header class="order-card-header">
+            <div>
+              <h2>Order #<%= order.id %></h2>
+              <p><%= l(order.placed_at, format: :short) %></p>
+            </div>
+
+            <%= button_to "Mark as completed",
+                          order_path(order),
+                          method: :patch,
+                          class: "complete-btn" %>
+          </header>
+
+          <ul class="items-list">
+            <% order.order_items.each do |item| %>
+              <li>
+                <span><%= item_details(item) %></span>
+              </li>
+            <% end %>
+          </ul>
+
+          <footer class="price-footer">
+            <p>
+              Promotions:
+              <%= order.promotion_codes.any? ? order.promotion_codes.join(', ') : '-' %>
+            </p>
+            <p>
+              Discount:
+              <%= order.discount_code.present? ? "#{order.discount_code} (-#{pricing.discount_percent.to_i}%)" : '-' %>
+            </p>
+            <strong>Total: <%= money(pricing.total) %></strong>
+          </footer>
+        </article>
+      <% end %>
+    </section>
+  <% end %>
+</main>
