@@ -36,12 +36,14 @@
           </ul>
 
           <footer class="price-footer">
-            <% if order.promotion_codes.any? %>
-              <p>Promotions: <%= order.promotion_codes.join(', ') %></p>
-            <% end %>
-            <% if order.discount_code.present? %>
-              <p>Discount: <%= order.discount_code %> (-<%= pricing.discount_percent.to_i %>%)</p>
-            <% end %>
+            <p>
+              Promotions:
+              <%= order.promotion_codes.any? ? order.promotion_codes.join(', ') : '-' %>
+            </p>
+            <p>
+              Discount:
+              <%= order.discount_code.present? ? "#{order.discount_code} (-#{pricing.discount_percent.to_i}%)" : '-' %>
+            </p>
             <strong>Total: <%= money(pricing.total) %></strong>
           </footer>
         </article>
